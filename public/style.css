@@ -91,6 +91,11 @@ nav ul {
   border-bottom: 1px solid var(--color-border);
 }
 
+nav a[aria-current="page"] {
+  color: var(--color-text-primary);
+  font-weight: 700;
+}
+
 body {
   font-family: var(--font-family);
   background-color: var(--color-bg);
