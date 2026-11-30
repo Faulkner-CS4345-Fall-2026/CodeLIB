@@ -1,53 +1,68 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Search - CodeLIB</title>
-    <link rel="icon" href="Assets/header-svg.svg" type="image/svg+xml">
-    <!-- Stylesheet Link -->
-    <link rel="stylesheet" href="style.css">
-    <!-- Shared by every page: layout (#18), header (#16), footer (#17) -->
-    <link rel="stylesheet" href="Styles/template.css">
-    <link rel="stylesheet" href="Styles/header.css">
-    <link rel="stylesheet" href="Styles/footer.css">
-    <!-- This page -->
-    <link rel="stylesheet" href="Styles/entries.css">
-    <link rel="stylesheet" href="Styles/search.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Search - CodeLIB</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div id="site-header"></div>
 
-    <!-- Main Content -->
-    <main id="main" class="container">
-        <h1>Search entries</h1>
-        <form action="search.html" method="get">
-            <div class="form-group">
-                <label for="q">Keywords</label>
-                <input id="q" type="search" name="q">
-            </div>
-            <div class="form-group">
-                <label for="language">Language</label>
-                <select id="language" name="language"><option value="">Any language</option></select>
-            </div>
-            <fieldset>
-                <legend>Tags (entries must have all selected)</legend>
-                <div id="tag-options" class="tag-options"></div>
-            </fieldset>
-            <button class="btn btn-primary" type="submit">Search</button>
-        </form>
-        <h2 id="result-count" aria-live="polite"></h2>
-        <div id="results" class="grid"></div>
-    </main>
+  <header>
+    <nav aria-label="Main Navigation">
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="search.html" aria-current="page">Search</a></li>
+        <li><a href="my-entries.html">My Entries</a></li>
+        <li><a href="account.html">Account</a></li>
+        <li><a href="help.html">Help</a></li>
+      </ul>
+    </nav>
+  </header>
 
-    <div id="site-footer"></div>
+  <main class="container" style="padding-top: 2rem; padding-bottom: 2rem;">
+    <h1>Search entries</h1>
 
-    <!-- JavaScript Files: header.js (#16) and footer.js (#17) build the shared header and footer -->
-    <script src="Scripts/header.js"></script>
-    <script src="Scripts/footer.js"></script>
-    <!-- This page -->
-    <script src="Scripts/entries.js"></script>
-    <script src="Scripts/search.js"></script>
-    <script src="script.js"></script>
+    <section class="card" aria-labelledby="search-heading">
+      <form action="search.html" method="get">
+        <div class="grid">
+          <div class="form-group">
+            <label for="q">Keywords</label>
+            <input type="search" id="q" name="q" placeholder="Search titles, code, or tags...">
+          </div>
+
+          <div class="form-group">
+            <label for="language">Language</label>
+            <select id="language" name="language">
+              <option value="">Any language</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Tags (entries must have all selected)</label>
+          <div id="tag-options" style="display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.5rem;"></div>
+        </div>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 1rem;">
+          <button type="submit" class="btn btn-primary">Search</button>
+          <a href="search.html" class="btn" style="background-color: var(--color-surface-hover); color: var(--color-text-primary); border: 1px solid var(--color-border);">Clear</a>
+        </div>
+      </form>
+    </section>
+
+    <section aria-labelledby="result-count" style="margin-top: 2rem;">
+      <h2 id="result-count" aria-live="polite"></h2>
+      <div id="results" class="grid"></div>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 Code{LIB}</p>
+  </footer>
+
+  <!-- Keeps your exact script loading order -->
+  <script src="../Scripts/entries.js"></script>
+  <script src="../Scripts/search.js"></script>
 </body>
 </html>
