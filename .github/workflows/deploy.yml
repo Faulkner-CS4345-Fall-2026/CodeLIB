@@ -69,10 +69,10 @@ jobs:
           set -euo pipefail
           ssh -i "$HOME/.ssh/deploy_key" -o IdentitiesOnly=yes \
             -o BatchMode=yes -o StrictHostKeyChecking=yes \
-            "$DEPLOY_USER@$DEPLOY_HOST" 'mkdir -p "$HOME/www/week12-project"'
+            "$DEPLOY_USER@$DEPLOY_HOST" "mkdir -p /home/$DEPLOY_USER/www/week12-project"
           rsync -rtz --chmod=D755,F644 \
             --exclude='.git/' --exclude='.github/' --exclude='.env*' \
             --exclude='*.sql' --exclude='*.pem' --exclude='*.key' \
             --exclude='node_modules/' \
             -e "ssh -i $HOME/.ssh/deploy_key -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes" \
-            public/ "$DEPLOY_USER@$DEPLOY_HOST:www/week12-project/"
+            public/ "$DEPLOY_USER@$DEPLOY_HOST:/home/$DEPLOY_USER/www/week12-project/"
