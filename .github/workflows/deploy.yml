@@ -58,10 +58,10 @@ jobs:
           [[ "$DEPLOY_USER" =~ ^[a-zA-Z0-9_-]+$ ]]
           [[ "$DEPLOY_HOST" =~ ^ssh-[a-zA-Z0-9_-]+\.alwaysdata\.net$ ]]
           install -m 700 -d "$HOME/.ssh"
-          printf '%s\n' "$DEPLOY_SSH_KEY" > "$HOME/.ssh/codelib_deploy"
+          printf '%s\n' "$DEPLOY_SSH_KEY" > "$HOME/.ssh/codelib_deploy.pub"
           printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
-          chmod 600 "$HOME/.ssh/codelib_deploy" "$HOME/.ssh/known_hosts"
-          ssh-keygen -y -P "" -f "$HOME/.ssh/codelib_deploy" > /dev/null
+          chmod 600 "$HOME/.ssh/codelib_deploy.pub" "$HOME/.ssh/known_hosts"
+          ssh-keygen -y -P "" -f "$HOME/.ssh/codelib_deploy.pub" > /dev/null
 
       - name: Upload the website
         shell: bash
