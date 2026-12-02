@@ -93,6 +93,11 @@ nav ul {
   border-bottom: 1px solid var(--color-border);
 }
 
+/* Sign in / Sign out sits at the right-hand end of the header */
+nav .nav-auth {
+  margin-left: auto;
+}
+
 nav a[aria-current="page"] {
   color: var(--color-text-primary);
   font-weight: 700;

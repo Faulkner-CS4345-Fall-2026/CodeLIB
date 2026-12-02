@@ -42,8 +42,8 @@
     });
   }
 
-  function link(item) {
-    return '<li><a href="' + item.href + '"' +
+  function link(item, className) {
+    return "<li" + (className ? ' class="' + className + '"' : "") + '><a href="' + item.href + '"' +
            (isCurrent(item) ? ' aria-current="page"' : "") + ">" +
            item.label + "</a></li>";
   }
@@ -65,15 +65,15 @@
         '<li><a href="/index.html"' + (isCurrent({ match: ["/index.html"] }) ? ' aria-current="page"' : "") + ">" +
           '<img src="/assets/CodeLIBImage.svg" alt="CodeLIB home">' +
         "</a></li>" +
-        NAV_LINKS.map(link).join("") +
-        link(signedIn ? SIGN_OUT : SIGN_IN) +
+        NAV_LINKS.map(function (item) { return link(item); }).join("") +
+        link(signedIn ? SIGN_OUT : SIGN_IN, "nav-auth") +
       "</ul>" +
     "</nav>";
   }
 
   function footerHTML() {
     return '<nav aria-label="Footer navigation">' +
-      "<ul>" + FOOTER_LINKS.map(link).join("") + "</ul>" +
+      "<ul>" + FOOTER_LINKS.map(function (item) { return link(item); }).join("") + "</ul>" +
     "</nav>" +
     "<p>&copy; " + new Date().getFullYear() + " CodeLIB. All rights reserved.</p>";
   }
