@@ -16,7 +16,7 @@
 
   const NAV_LINKS = [
     { href: "search.html",     label: "Search" },
-    { href: "my-entries.html", label: "My Entries" },
+    { href: "my-entries.php", label: "My Entries" },
     { href: "about.html",      label: "About" },
     { href: "SignIn.html",     label: "Account" }
   ];

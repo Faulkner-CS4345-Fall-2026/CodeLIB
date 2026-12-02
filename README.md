@@ -22,3 +22,12 @@ The site will only ask for information that is important for account creation an
 The Advanced Search pages are important as it allows any user to find exactly what they are looking for by using specific tags. The form submits when the search button is pressed and the database retrieves the tagged content.
 The accessibility features will allow a user to fully scroll and tab through the webpages and be able to select options fully with keyboard support.
 The My-Entries pages lets a user manage what they have already posted on the app, while also allowing for new entries to be made using a separate form for the text editor. The form is completed via use of its child forms that can be used for Creation, Editing, and Deletion.
+
+MY ENTRIES UPDATE
+
+- my-entries.php is the home view: an overview of your snippets, or one snippet in full (?id=...), with a right-hand sidebar that lists every snippet.
+- entry-form.php creates a snippet, or edits one when opened with ?id=...
+- entry-delete.php asks for confirmation, then deletes (POST only).
+- Snippets are saved as JSON in public/data/users/<visitor id>.json. That folder is created automatically, is blocked from browsers by .htaccess, is ignored by git, and is not touched by the deploy (rsync has no --delete), so saved snippets survive new deployments.
+- There are no accounts yet, so each browser gets a random visitor id cookie and only sees its own snippets. When sign-in exists, change current_user_id() in public/includes/bootstrap.php to return the logged-in user's id.
+- The shared PHP code (limits, validation, storage, CSRF) is in public/includes/. To test locally: cd public && php -S localhost:8000
