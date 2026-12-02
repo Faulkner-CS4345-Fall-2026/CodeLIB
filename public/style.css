@@ -263,6 +263,7 @@ input:focus, select:focus, textarea:focus {
     grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
     gap: 1.5rem;
   }
+<<<<<<< HEAD
 }
 
 /* ==========================================================================
@@ -449,3 +450,6 @@ main {
     height: 128px;
   }
 }
+=======
+}
+>>>>>>> 13c926bb6361cef5ad8433b51d22b896e0539cd8
