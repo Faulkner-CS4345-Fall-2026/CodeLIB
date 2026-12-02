@@ -23,11 +23,30 @@ The Advanced Search pages are important as it allows any user to find exactly wh
 The accessibility features will allow a user to fully scroll and tab through the webpages and be able to select options fully with keyboard support.
 The My-Entries pages lets a user manage what they have already posted on the app, while also allowing for new entries to be made using a separate form for the text editor. The form is completed via use of its child forms that can be used for Creation, Editing, and Deletion.
 
-MY ENTRIES UPDATE
+FOLDER MAP
 
-- my-entries.php is the home view: an overview of your snippets, or one snippet in full (?id=...), with a right-hand sidebar that lists every snippet.
-- entry-form.php creates a snippet, or edits one when opened with ?id=...
-- entry-delete.php asks for confirmation, then deletes (POST only).
-- Snippets are saved as JSON in public/data/users/<visitor id>.json. That folder is created automatically, is blocked from browsers by .htaccess, is ignored by git, and is not touched by the deploy (rsync has no --delete), so saved snippets survive new deployments.
-- There are no accounts yet, so each browser gets a random visitor id cookie and only sees its own snippets. When sign-in exists, change current_user_id() in public/includes/bootstrap.php to return the logged-in user's id.
-- The shared PHP code (limits, validation, storage, CSRF) is in public/includes/. To test locally: cd public && php -S localhost:8000
+public/                  everything the web server can see (this is what gets deployed)
+  index.html, about.html   main pages
+  css/  js/  assets/       styles, scripts, images
+  account/                 sign-in page and the Auth0 steps (login, callback, logout, status)
+  my-entries/              members-only home for your snippets (overview, one snippet, right-hand list)
+  forms/                   create / edit form and delete confirmation (members only)
+  search/                  public search and the read-only page for any snippet
+  api/                     small JSON endpoints (snippet of the day)
+  includes/                shared PHP (settings, sign-in check, storage, search); blocked from browsers
+composer.json              PHP packages (the Auth0 SDK); installed by the deploy workflow
+config/config.example.php  template for the private settings (no secrets)
+Docs/auth0-setup.md        step-by-step Auth0 + server setup
+
+On the server only, OUTSIDE the public web folder (/home/<account>/codelib-app/):
+  config.php   Auth0 settings and secrets (you create it once, never in GitHub)
+  vendor/      Composer packages (uploaded by the deploy)
+  data/        saved snippets and display names
+
+ACCOUNTS
+
+- Sign-in uses Auth0 Universal Login with Google. The "Sign in" / "Sign out" item in the menu appears on every main page.
+- Members-only pages (my-entries/ and forms/) start with includes/auth-guard.php. A signed-out visitor is redirected to account/sign-in.php before any HTML is sent.
+- Each account has its own file of snippets. Pages only ever load and change the signed-in account's own file, so nobody can edit or delete someone else's snippets.
+- Search is public and covers everyone's snippets; each result opens a read-only page.
+- Setup (Auth0 dashboard, config.php on the server, PHP 8.2): see Docs/auth0-setup.md

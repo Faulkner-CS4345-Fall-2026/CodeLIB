@@ -28,7 +28,16 @@ jobs:
       - name: Install deployment tools
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y php-cli rsync openssh-client
+          sudo apt-get install -y php-cli php-mbstring php-xml php-curl unzip rsync openssh-client
+          command -v composer > /dev/null || sudo apt-get install -y composer
+
+      - name: Install PHP packages (Composer)
+        shell: bash
+        run: |
+          set -euo pipefail
+          composer install --no-dev --prefer-dist --no-interaction --no-progress --optimize-autoloader
+          test -f vendor/autoload.php
+          test -d vendor/auth0/auth0-php
 
       - name: Check the public folder and PHP syntax
         shell: bash
@@ -36,6 +45,8 @@ jobs:
           set -euo pipefail
           test -f public/index.html
           test -f public/deployment-check.php
+          test -f public/account/sign-in.php
+          test -f composer.json
           if find public -type l -print -quit | grep -q .; then
             echo "Remove symbolic links from public/ before deploying."
             exit 1
@@ -67,12 +78,42 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          ssh -i "$HOME/.ssh/deploy_key" -o IdentitiesOnly=yes \
-            -o BatchMode=yes -o StrictHostKeyChecking=yes \
-            "$DEPLOY_USER@$DEPLOY_HOST" "mkdir -p /home/$DEPLOY_USER/www/week12-project"
+          SITE_DIR="/home/$DEPLOY_USER/www/week12-project"
+          APP_DIR="/home/$DEPLOY_USER/codelib-app"
+          SSH_OPTS="-i $HOME/.ssh/deploy_key -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes"
+
+          # The private folder (outside the public web folder) holds config.php, vendor/ and the saved data.
+          ssh $SSH_OPTS "$DEPLOY_USER@$DEPLOY_HOST" "mkdir -p '$SITE_DIR' '$APP_DIR' && chmod 750 '$APP_DIR'"
+
           rsync -rtz --chmod=D755,F644 \
             --exclude='.git/' --exclude='.github/' --exclude='.env*' \
             --exclude='*.sql' --exclude='*.pem' --exclude='*.key' \
             --exclude='node_modules/' \
-            -e "ssh -i $HOME/.ssh/deploy_key -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes" \
-            public/ "$DEPLOY_USER@$DEPLOY_HOST:/home/$DEPLOY_USER/www/week12-project/"
+            -e "ssh $SSH_OPTS" \
+            public/ "$DEPLOY_USER@$DEPLOY_HOST:$SITE_DIR/"
+
+          # Remove the old copies of files that moved into folders (fixed list, nothing else is touched).
+          ssh $SSH_OPTS "$DEPLOY_USER@$DEPLOY_HOST" \
+            "cd '$SITE_DIR' && rm -rf Assets SignIn.html search.html my-entries.html my-entries.php entry-form.php entry-delete.php style.css script.js home.js my-entries.js"
+
+      - name: Upload the PHP packages (outside the public folder)
+        shell: bash
+        run: |
+          set -euo pipefail
+          APP_DIR="/home/$DEPLOY_USER/codelib-app"
+          SSH_OPTS="-i $HOME/.ssh/deploy_key -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes"
+          rsync -rtz --delete --chmod=D750,F640 \
+            -e "ssh $SSH_OPTS" \
+            vendor/ "$DEPLOY_USER@$DEPLOY_HOST:$APP_DIR/vendor/"
+
+      - name: Check the private settings file exists
+        shell: bash
+        run: |
+          set -euo pipefail
+          APP_DIR="/home/$DEPLOY_USER/codelib-app"
+          SSH_OPTS="-i $HOME/.ssh/deploy_key -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes"
+          if ssh $SSH_OPTS "$DEPLOY_USER@$DEPLOY_HOST" "test -f '$APP_DIR/config.php'"; then
+            echo "config.php found. Sign-in is configured."
+          else
+            echo "::warning title=Sign-in is not configured yet::Create $APP_DIR/config.php on the server (see Docs/auth0-setup.md). Until then the sign-in page says sign-in is unavailable."
+          fi

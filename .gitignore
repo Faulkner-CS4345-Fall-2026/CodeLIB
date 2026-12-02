@@ -1,2 +1,11 @@
-# Snippets saved by visitors (created at runtime, never commit these)
+# Composer packages are installed by the deploy workflow, never committed
+/vendor/
+
+# Private settings and saved data live on the server (outside public/), never in GitHub
+/codelib-app/
+config.php
+.env
+.env.*
+
+# Old location of saved snippets (before accounts); kept out of git just in case
 public/data/users/

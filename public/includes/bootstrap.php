@@ -1,23 +1,29 @@
 <?php
 /**
- * CodeLIB - shared back end for the "My Entries" pages.
+ * CodeLIB - shared back end.
  *
  * What lives here:
  *   - settings and limits
+ *   - where the private app folder is (config + secrets, Composer packages, saved data)
  *   - session + security headers
- *   - "who is this visitor" (see current_user_id)
  *   - CSRF protection and one-time flash messages
- *   - loading / saving a visitor's snippets (one JSON file per visitor)
  *   - validation of the create / edit form
  *
- * This folder is not meant to be opened in a browser (see .htaccess), it is
- * only included by the pages: my-entries.php, entry-form.php, entry-delete.php.
+ * Related files in this folder:
+ *   storage.php     reading and writing snippets (one JSON file per account)
+ *   entry-search.php  searching everyone's snippets
+ *   auth.php        Auth0 sign-in (loads the SDK, reads the signed-in account)
+ *   auth-guard.php  put at the top of a page to make it members-only
+ *   layout.php      <head>, header/footer holders and small page pieces
+ *
+ * This folder is not meant to be opened in a browser (see .htaccess); it is only
+ * included by the pages.
  */
 
 declare(strict_types=1);
 
 // Backup for the .htaccess rule: refuse to run if someone requests this file directly.
-if (basename((string) ($_SERVER['SCRIPT_FILENAME'] ?? '')) === basename(__FILE__)) {
+if (realpath((string) ($_SERVER['SCRIPT_FILENAME'] ?? '')) === __FILE__) {
     http_response_code(403);
     exit;
 }
@@ -26,24 +32,102 @@ if (basename((string) ($_SERVER['SCRIPT_FILENAME'] ?? '')) === basename(__FILE__
    Settings
    ------------------------------------------------------------------------ */
 
-const DATA_DIR        = __DIR__ . '/../data';   // snippets are stored in data/users/
-const MAX_ENTRIES     = 200;                    // snippets per visitor
+const MAX_ENTRIES     = 200;                    // snippets per account
 const MAX_TITLE       = 100;
 const MAX_DESCRIPTION = 300;
 const MAX_CODE        = 50000;
 const MAX_TAGS        = 8;
 const MAX_TAG_LENGTH  = 24;
-const ID_PATTERN      = '/^[a-f0-9]{12}$/';
-const UID_PATTERN     = '/^[a-f0-9]{32}$/';
+const ID_PATTERN      = '/^[a-f0-9]{12}$/';     // a snippet id
+const UID_PATTERN     = '/^[a-f0-9]{32}$/';     // an account id (derived from the Auth0 user id)
 
 const ENTRY_LANGUAGES = [
     'JavaScript', 'TypeScript', 'HTML', 'CSS', 'PHP', 'Python', 'Java',
     'C', 'C++', 'C#', 'SQL', 'Bash', 'JSON', 'Go', 'Rust', 'Ruby', 'Other',
 ];
 
-const DENY_RULES = "# Nobody can open files in this folder from a browser.\n"
-    . "<IfModule mod_authz_core.c>\n    Require all denied\n</IfModule>\n"
-    . "<IfModule !mod_authz_core.c>\n    Order deny,allow\n    Deny from all\n</IfModule>\n";
+// After signing in, a visitor may only be sent back to pages under these folders.
+const RETURN_PATHS = ['/my-entries/', '/forms/', '/search/'];
+
+/* ---------------------------------------------------------------------------
+   The private app folder (outside the public web folder)
+
+   On alwaysdata this is /home/<account>/codelib-app and it holds:
+     config.php   Auth0 settings and secrets (never in GitHub, you create it once)
+     vendor/      Composer packages such as the Auth0 SDK (uploaded by the deploy)
+     data/        saved snippets and profiles
+   ------------------------------------------------------------------------ */
+
+function app_dir(): string
+{
+    // CODELIB_APP_DIR lets you point somewhere else, for example when testing locally.
+    $override = getenv('CODELIB_APP_DIR');
+    if (is_string($override) && $override !== '') {
+        return rtrim($override, '/\\');
+    }
+    // .../www/<site>/includes -> three levels up is the account's home folder.
+    return dirname(__DIR__, 3) . '/codelib-app';
+}
+
+function data_dir(): string
+{
+    return app_dir() . '/data';
+}
+
+/**
+ * Load and check config.php from the private app folder.
+ * Throws RuntimeException with a message for the server log if anything is wrong.
+ */
+function app_config(): array
+{
+    static $config = null;
+    if ($config !== null) {
+        return $config;
+    }
+
+    $file = app_dir() . '/config.php';
+    if (!is_file($file)) {
+        throw new RuntimeException('config.php was not found in the private app folder.');
+    }
+    $loaded = require $file;
+    if (!is_array($loaded)) {
+        throw new RuntimeException('config.php must return an array.');
+    }
+
+    $base = $loaded['base_url'] ?? '';
+    if (!is_string($base) || preg_match('#^https?://[A-Za-z0-9.-]+(:[0-9]+)?$#', $base) !== 1) {
+        throw new RuntimeException("config.php: base_url must look like https://example.com (no trailing slash).");
+    }
+    if (str_starts_with($base, 'http://') && preg_match('#^http://(localhost|127\.0\.0\.1)(:[0-9]+)?$#', $base) !== 1) {
+        throw new RuntimeException('config.php: base_url must use https (http is only allowed for localhost).');
+    }
+
+    $auth = $loaded['auth0'] ?? null;
+    if (!is_array($auth)) {
+        throw new RuntimeException("config.php: the 'auth0' section is missing.");
+    }
+    foreach (['domain', 'client_id', 'client_secret', 'cookie_secret'] as $key) {
+        $value = $auth[$key] ?? '';
+        if (!is_string($value) || trim($value) === '' || str_starts_with($value, 'YOUR_')) {
+            throw new RuntimeException("config.php: auth0.$key is not filled in.");
+        }
+    }
+    if (preg_match('/^[A-Za-z0-9.-]+$/', $auth['domain']) !== 1) {
+        throw new RuntimeException('config.php: auth0.domain must be just the host name, for example your-tenant.us.auth0.com.');
+    }
+    if (strlen($auth['cookie_secret']) < 32) {
+        throw new RuntimeException('config.php: auth0.cookie_secret must be at least 32 characters (use: openssl rand -hex 32).');
+    }
+
+    $config = $loaded;
+    return $config;
+}
+
+/** Full https address of a page on this site, e.g. site_url('/account/callback.php'). */
+function site_url(string $path = '/'): string
+{
+    return app_config()['base_url'] . $path;
+}
 
 /* ---------------------------------------------------------------------------
    Request setup
@@ -55,7 +139,7 @@ function is_https(): bool
         || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
 }
 
-/** Call once, before any output, at the top of every page. */
+/** Call once, before any output, at the top of every PHP page. */
 function start_app(): void
 {
     header('X-Content-Type-Options: nosniff');
@@ -72,32 +156,23 @@ function start_app(): void
     ]);
 }
 
-/**
- * Who is this visitor?
- *
- * CodeLIB has no real sign-in yet, so each browser gets a random id stored in a
- * long-lived cookie, and every visitor only ever sees their own snippets.
- * When the Sign In page is built, replace the body of this function so it
- * returns the logged-in user's id (it must stay a 32-character hex string, or
- * change UID_PATTERN) and nothing else in the project needs to change.
- */
-function current_user_id(): string
+/** End the site's own PHP session (CSRF token, flash messages). Used when signing out. */
+function destroy_site_session(): void
 {
-    $cookie = $_COOKIE['codelib_uid'] ?? '';
-    if (is_string($cookie) && preg_match(UID_PATTERN, $cookie) === 1) {
-        return $cookie;
+    if (session_status() !== PHP_SESSION_ACTIVE) {
+        return;
     }
-
-    $uid = bin2hex(random_bytes(16));
-    setcookie('codelib_uid', $uid, [
-        'expires'  => time() + 60 * 60 * 24 * 730,
-        'path'     => '/',
-        'secure'   => is_https(),
-        'httponly' => true,
-        'samesite' => 'Lax',
+    $_SESSION = [];
+    $cookie = session_get_cookie_params();
+    setcookie(session_name(), '', [
+        'expires'  => time() - 3600,
+        'path'     => $cookie['path'],
+        'domain'   => $cookie['domain'],
+        'secure'   => $cookie['secure'],
+        'httponly' => $cookie['httponly'],
+        'samesite' => $cookie['samesite'] !== '' ? $cookie['samesite'] : 'Lax',
     ]);
-    $_COOKIE['codelib_uid'] = $uid;
-    return $uid;
+    session_destroy();
 }
 
 /* ---------------------------------------------------------------------------
@@ -129,6 +204,15 @@ function excerpt(string $text, int $max = 110): string
     }
     $short = function_exists('mb_substr') ? mb_substr($text, 0, $max - 1, 'UTF-8') : substr($text, 0, $max - 1);
     return rtrim($short) . '…';
+}
+
+/** Cut text to at most $max characters (no ellipsis). */
+function limit_text(string $text, int $max): string
+{
+    if (text_length($text) <= $max) {
+        return $text;
+    }
+    return function_exists('mb_substr') ? mb_substr($text, 0, $max, 'UTF-8') : substr($text, 0, $max);
 }
 
 function format_date(string $iso): string
@@ -182,119 +266,6 @@ function take_flash(): ?array
     $flash = $_SESSION['flash'] ?? null;
     unset($_SESSION['flash']);
     return is_array($flash) && isset($flash['type'], $flash['message']) ? $flash : null;
-}
-
-/* ---------------------------------------------------------------------------
-   Storage: one JSON file per visitor, data/users/<uid>.json
-   ------------------------------------------------------------------------ */
-
-function ensure_data_dir(): bool
-{
-    $users = DATA_DIR . '/users';
-    if (!is_dir($users) && !@mkdir($users, 0755, true) && !is_dir($users)) {
-        return false;
-    }
-    // Make sure the folder is locked down even if the .htaccess file never got uploaded.
-    $guard = DATA_DIR . '/.htaccess';
-    if (!is_file($guard)) {
-        @file_put_contents($guard, DENY_RULES);
-    }
-    return true;
-}
-
-function entries_path(string $uid): string
-{
-    if (preg_match(UID_PATTERN, $uid) !== 1) {
-        throw new InvalidArgumentException('Invalid user id');
-    }
-    return DATA_DIR . '/users/' . $uid . '.json';
-}
-
-/** All of a visitor's snippets, as a list of arrays. */
-function load_entries(string $uid): array
-{
-    $path = entries_path($uid);
-    if (!is_file($path)) {
-        return [];
-    }
-    $handle = @fopen($path, 'r');
-    if ($handle === false) {
-        return [];
-    }
-    flock($handle, LOCK_SH);
-    $raw = stream_get_contents($handle);
-    flock($handle, LOCK_UN);
-    fclose($handle);
-
-    $entries = json_decode(($raw === false || $raw === '') ? '[]' : $raw, true);
-    return is_array($entries) ? array_values(array_filter($entries, 'is_array')) : [];
-}
-
-/**
- * Change a visitor's snippets safely.
- * $change receives the current list and must return the new list.
- * The file is locked while this runs, so two saves at once cannot overwrite each other.
- */
-function mutate_entries(string $uid, callable $change): bool
-{
-    if (!ensure_data_dir()) {
-        return false;
-    }
-    $handle = @fopen(entries_path($uid), 'c+');
-    if ($handle === false) {
-        return false;
-    }
-    if (!flock($handle, LOCK_EX)) {
-        fclose($handle);
-        return false;
-    }
-
-    $raw = stream_get_contents($handle);
-    $entries = json_decode(($raw === false || $raw === '') ? '[]' : $raw, true);
-    if (!is_array($entries)) {
-        $entries = [];
-    }
-
-    $updated = array_values($change($entries));
-    $json = json_encode($updated, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-
-    $ok = false;
-    if ($json !== false) {
-        rewind($handle);
-        $ok = ftruncate($handle, 0) && fwrite($handle, $json) !== false && fflush($handle);
-    }
-
-    flock($handle, LOCK_UN);
-    fclose($handle);
-    return $ok;
-}
-
-function new_entry_id(): string
-{
-    return bin2hex(random_bytes(6));
-}
-
-function find_entry(array $entries, string $id): ?array
-{
-    foreach ($entries as $entry) {
-        if (($entry['id'] ?? '') === $id) {
-            return $entry;
-        }
-    }
-    return null;
-}
-
-function sorted_by_title(array $entries): array
-{
-    usort($entries, static fn(array $a, array $b): int => strcasecmp((string) ($a['title'] ?? ''), (string) ($b['title'] ?? '')));
-    return $entries;
-}
-
-/** Most recently changed first. */
-function sorted_by_updated(array $entries): array
-{
-    usort($entries, static fn(array $a, array $b): int => strcmp((string) ($b['updated_at'] ?? ''), (string) ($a['updated_at'] ?? '')));
-    return $entries;
 }
 
 /* ---------------------------------------------------------------------------
@@ -384,3 +355,5 @@ function read_entry_form(): array
         'errors' => $errors,
     ];
 }
+
+require_once __DIR__ . '/storage.php';

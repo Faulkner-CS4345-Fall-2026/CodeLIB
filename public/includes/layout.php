@@ -12,7 +12,7 @@
 
 declare(strict_types=1);
 
-if (basename((string) ($_SERVER['SCRIPT_FILENAME'] ?? '')) === basename(__FILE__)) {
+if (realpath((string) ($_SERVER['SCRIPT_FILENAME'] ?? '')) === __FILE__) {
     http_response_code(403);
     exit;
 }
@@ -29,9 +29,9 @@ function page_start(string $title, string $description = ''): void
     <meta name="description" content="<?= e($description) ?>">
 <?php endif; ?>
     <title><?= e($title) ?> - CodeLIB</title>
-    <link rel="icon" href="Assets/CodeLIBImage.svg" type="image/svg+xml">
+    <link rel="icon" href="/assets/CodeLIBImage.svg" type="image/svg+xml">
     <!-- Stylesheet Link -->
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
     <header data-site-header></header>
@@ -46,8 +46,8 @@ function page_end(): void
     <footer data-site-footer></footer>
 
     <!-- JavaScript Files -->
-    <script src="script.js"></script>
-    <script src="my-entries.js"></script>
+    <script src="/js/script.js"></script>
+    <script src="/js/my-entries.js"></script>
 </body>
 </html>
 <?php

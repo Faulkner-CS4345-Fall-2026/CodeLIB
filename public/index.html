@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="CodeLIB is a library of code snippets you can save, organize, and search.">
     <title>CodeLIB</title>
-    <link rel="icon" href="Assets/CodeLIBImage.svg" type="image/svg+xml">
+    <link rel="icon" href="/assets/CodeLIBImage.svg" type="image/svg+xml">
     <!-- Stylesheet Link -->
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
     <header data-site-header></header>
@@ -16,19 +16,19 @@
         <!-- Hero -->
         <section class="hero" aria-labelledby="hero-title">
             <div class="container hero-inner">
-                <img class="hero-logo" src="Assets/CodeLIBImage.svg" alt="" width="112" height="112">
+                <img class="hero-logo" src="/assets/CodeLIBImage.svg" alt="" width="112" height="112">
                 <h1 id="hero-title">Code<span class="hero-accent">{LIB}</span></h1>
                 <p class="hero-tagline">Your personal library of code snippets. Save what works, find it fast, and get inspired by what others have built.</p>
 
-                <form class="hero-search" action="search.html" method="get" role="search">
+                <form class="hero-search" action="/search/search.php" method="get" role="search">
                     <label class="visually-hidden" for="hero-q">Search snippets</label>
                     <input type="search" id="hero-q" name="q" placeholder="Search titles, code, or tags...">
                     <button type="submit" class="btn btn-primary">Search</button>
                 </form>
 
                 <p class="hero-links">
-                    <a class="btn btn-secondary" href="my-entries.php">My Entries</a>
-                    <a class="btn btn-secondary" href="about.html">Learn More</a>
+                    <a class="btn btn-secondary" href="/my-entries/my-entries.php">My Entries</a>
+                    <a class="btn btn-secondary" href="/about.html">Learn More</a>
                 </p>
             </div>
         </section>
@@ -73,7 +73,7 @@
     <footer data-site-footer></footer>
 
     <!-- JavaScript Files -->
-    <script src="script.js"></script>
-    <script src="home.js"></script>
+    <script src="/js/script.js"></script>
+    <script src="/js/home.js"></script>
 </body>
 </html>
