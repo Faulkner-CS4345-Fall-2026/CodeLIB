@@ -30,6 +30,9 @@ function page_start(string $title, string $description = ''): void
 <?php endif; ?>
     <title><?= e($title) ?> - CodeLIB</title>
     <link rel="icon" href="/assets/CodeLIBImage.svg" type="image/svg+xml">
+    <link rel="icon" href="/assets/favicon-32.png" type="image/png" sizes="32x32">
+    <link rel="shortcut icon" href="/favicon.ico">
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
     <!-- Stylesheet Link -->
     <link rel="stylesheet" href="/css/style.css">
 </head>
