@@ -58,21 +58,21 @@ jobs:
           [[ "$DEPLOY_USER" =~ ^[a-zA-Z0-9_-]+$ ]]
           [[ "$DEPLOY_HOST" =~ ^ssh-[a-zA-Z0-9_-]+\.alwaysdata\.net$ ]]
           install -m 700 -d "$HOME/.ssh"
-          printf '%s\n' "$DEPLOY_SSH_KEY" > "$HOME/.ssh/codelib_deploy.pub"
+          printf '%s\n' "$DEPLOY_SSH_KEY" > "$HOME/.ssh/deploy_key"
           printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
-          chmod 600 "$HOME/.ssh/codelib_deploy.pub" "$HOME/.ssh/known_hosts"
-          ssh-keygen -y -P "" -f "$HOME/.ssh/codelib_deploy.pub" > /dev/null
+          chmod 600 "$HOME/.ssh/deploy_key" "$HOME/.ssh/known_hosts"
+          ssh-keygen -y -P "" -f "$HOME/.ssh/deploy_key" > /dev/null
 
       - name: Upload the website
         shell: bash
         run: |
           set -euo pipefail
-          ssh -i "$HOME/.ssh/codelib_deploy" -o IdentitiesOnly=yes \
+          ssh -i "$HOME/.ssh/deploy_key" -o IdentitiesOnly=yes \
             -o BatchMode=yes -o StrictHostKeyChecking=yes \
             "$DEPLOY_USER@$DEPLOY_HOST" 'mkdir -p "$HOME/www/week12-project"'
           rsync -rtz --chmod=D755,F644 \
             --exclude='.git/' --exclude='.github/' --exclude='.env*' \
             --exclude='*.sql' --exclude='*.pem' --exclude='*.key' \
             --exclude='node_modules/' \
-            -e "ssh -i $HOME/.ssh/codelib_deploy -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes" \
+            -e "ssh -i $HOME/.ssh/deploy_key -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes" \
             public/ "$DEPLOY_USER@$DEPLOY_HOST:www/week12-project/"
