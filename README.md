@@ -2,7 +2,7 @@
 The Collaboration for the CodeLIB Project
 
 NAME: Code{LIB}
-TEAM: (REPO ADMIN) Levi Herridge, Seth McGaughy, Kalyb Kirby
+TEAM: (REPO ADMIN) Levi Herridge; (SEARCH GUI) Seth McGaughy
 AUDIENCE: General coders of all skill levels, beginner to advanced
 
 PURPOSE: A dedicated library of functional code snippets that can be referenced to either be stored for later use and reference; or to gather inspiration for projects from other people's libraries. You should be able to not only create and manage your own libraries but also search the database for other people's entries. The app should be easy to navigate and simple to understand and use effectively.
@@ -23,9 +23,9 @@ The Advanced Search pages are important as it allows any user to find exactly wh
 The accessibility features will allow a user to fully scroll and tab through the webpages and be able to select options fully with keyboard support.
 The My-Entries pages lets a user manage what they have already posted on the app, while also allowing for new entries to be made using a separate form for the text editor. The form is completed via use of its child forms that can be used for Creation, Editing, and Deletion.
 
-FOLDER MAP
+FEATURE MAP
 
-public/                  everything the web server can see (this is what gets deployed)
+public/                  Everything the web server can see (this is what gets deployed)
   index.html, about.html   main pages
   css/  js/  assets/       styles, scripts, images
   account/                 sign-in page and the Auth0 steps (login, callback, logout, status)
@@ -35,10 +35,8 @@ public/                  everything the web server can see (this is what gets de
   api/                     small JSON endpoints (snippet of the day)
   includes/                shared PHP (settings, sign-in check, storage, search); blocked from browsers
 composer.json              PHP packages (the Auth0 SDK); installed by the deploy workflow
-config/config.example.php  template for the private settings (no secrets)
-Docs/auth0-setup.md        step-by-step Auth0 + server setup
 
-On the server only, OUTSIDE the public web folder (/home/<account>/codelib-app/):
+On the server only, OUTSIDE the public web folder (/home/codelib/codelib-app/):
   config.php   Auth0 settings and secrets (you create it once, never in GitHub)
   vendor/      Composer packages (uploaded by the deploy)
   data/        saved snippets and display names
