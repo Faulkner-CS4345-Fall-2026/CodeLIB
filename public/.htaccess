@@ -1,0 +1,6 @@
+# Old page addresses keep working after the move from .html to .php.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^index\.html$ /index.php [R=301,L]
+    RewriteRule ^about\.html$ /about.php [R=301,L]
+</IfModule>

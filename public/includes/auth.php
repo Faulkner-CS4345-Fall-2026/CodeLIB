@@ -81,11 +81,11 @@ function auth_unavailable(string $reason = ''): void
     http_response_code(503);
     page_start('Sign-in unavailable');
     ?>
-    <main class="container section form-page">
+    <main id="main-content" tabindex="-1" class="container section form-page">
         <section class="card" aria-labelledby="unavailable-title">
             <h1 id="unavailable-title">Sign-in is unavailable</h1>
             <p>We couldn't reach the sign-in service. Please try again in a few minutes.</p>
-            <a class="btn btn-secondary" href="/index.html">Back to the home page</a>
+            <a class="btn btn-secondary" href="/index.php">Back to the home page</a>
         </section>
     </main>
 <?php

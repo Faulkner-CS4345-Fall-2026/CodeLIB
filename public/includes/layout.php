@@ -37,20 +37,60 @@ function page_start(string $title, string $description = ''): void
     <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-    <header data-site-header></header>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <header data-site-header>
+        <?php site_nav_fallback(); ?>
+    </header>
 
 <?php
 }
 
-function page_end(): void
+/**
+ * The menu is normally built by /js/script.js. This plain copy is only shown when
+ * JavaScript is switched off or fails to load, so visitors can still move around.
+ * Keep the links in step with NAV_LINKS in script.js.
+ */
+function site_nav_fallback(): void
+{
+    ?>
+        <noscript>
+            <nav aria-label="Main navigation">
+                <ul>
+                    <li><a href="/index.php"><img src="/assets/CodeLIBImage.svg" alt="CodeLIB home"></a></li>
+                    <li><a href="/search/search.php">Search</a></li>
+                    <li><a href="/my-entries/my-entries.php">My Entries</a></li>
+                    <li><a href="/about.php">About</a></li>
+                    <li class="nav-auth"><a href="/account/sign-in.php">Sign in</a></li>
+                </ul>
+            </nav>
+        </noscript>
+<?php
+}
+
+/**
+ * Closes the page. $scripts are the page-specific scripts to load after the shared header/footer script.
+ */
+function page_end(array $scripts = ['/js/my-entries.js']): void
 {
     ?>
 
-    <footer data-site-footer></footer>
+    <footer data-site-footer>
+        <noscript>
+            <nav aria-label="Footer navigation">
+                <ul>
+                    <li><a href="/index.php">Home</a></li>
+                    <li><a href="/about.php">About</a></li>
+                </ul>
+            </nav>
+            <p>&copy; <?= date('Y') ?> CodeLIB. All rights reserved.</p>
+        </noscript>
+    </footer>
 
     <!-- JavaScript Files -->
     <script src="/js/script.js"></script>
-    <script src="/js/my-entries.js"></script>
+<?php foreach ($scripts as $script): ?>
+    <script src="<?= e($script) ?>"></script>
+<?php endforeach; ?>
 </body>
 </html>
 <?php

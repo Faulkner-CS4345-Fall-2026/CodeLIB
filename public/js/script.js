@@ -22,19 +22,19 @@
   const NAV_LINKS = [
     { href: "/search/search.php",         label: "Search",     match: ["/search/"] },
     { href: "/my-entries/my-entries.php", label: "My Entries", match: ["/my-entries/", "/forms/"] },
-    { href: "/about.html",                label: "About",      match: ["/about.html"] }
+    { href: "/about.php",                 label: "About",      match: ["/about.php"] }
   ];
 
   const SIGN_IN  = { href: "/account/sign-in.php", label: "Sign in",  match: ["/account/sign-in.php"] };
   const SIGN_OUT = { href: "/account/logout.php",  label: "Sign out", match: [] };
 
   const FOOTER_LINKS = [
-    { href: "/index.html", label: "Home",  match: ["/index.html"] },
-    { href: "/about.html", label: "About", match: ["/about.html"] }
+    { href: "/index.php", label: "Home",  match: ["/index.php"] },
+    { href: "/about.php", label: "About", match: ["/about.php"] }
   ];
 
   // "/" is the home page.
-  const currentPath = (location.pathname === "/" ? "/index.html" : location.pathname).toLowerCase();
+  const currentPath = (location.pathname === "/" ? "/index.php" : location.pathname).toLowerCase();
 
   function isCurrent(item) {
     return item.match.some(function (part) {
@@ -62,7 +62,7 @@
   function headerHTML() {
     return '<nav aria-label="Main navigation">' +
       "<ul>" +
-        '<li><a href="/index.html"' + (isCurrent({ match: ["/index.html"] }) ? ' aria-current="page"' : "") + ">" +
+        '<li><a href="/index.php"' + (isCurrent({ match: ["/index.php"] }) ? ' aria-current="page"' : "") + ">" +
           '<img src="/assets/CodeLIBImage.svg" alt="CodeLIB home">' +
         "</a></li>" +
         NAV_LINKS.map(function (item) { return link(item); }).join("") +
@@ -76,6 +76,16 @@
       "<ul>" + FOOTER_LINKS.map(function (item) { return link(item); }).join("") + "</ul>" +
     "</nav>" +
     "<p>&copy; " + new Date().getFullYear() + " CodeLIB. All rights reserved.</p>";
+  }
+
+  // Swap Sign in <-> Sign out without rebuilding the menu, so a keyboard user's focus stays put.
+  function updateAuthLink() {
+    const anchor = document.querySelector("header .nav-auth a");
+    if (!anchor) { renderHeader(); return; }
+    const item = signedIn ? SIGN_OUT : SIGN_IN;
+    anchor.setAttribute("href", item.href);
+    anchor.textContent = item.label;
+    if (isCurrent(item)) { anchor.setAttribute("aria-current", "page"); } else { anchor.removeAttribute("aria-current"); }
   }
 
   function renderHeader() {
@@ -100,7 +110,7 @@
         writeHint(nowSignedIn);
         if (nowSignedIn !== signedIn) {
           signedIn = nowSignedIn;
-          renderHeader();
+          updateAuthLink();
         }
       })
       .catch(function () { /* offline or no PHP: keep the menu as it is */ });

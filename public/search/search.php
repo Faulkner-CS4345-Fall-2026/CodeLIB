@@ -66,7 +66,7 @@ function search_page_url(int $page, string $query, string $language, array $tags
 
 page_start('Search', 'Search code snippets by keyword, language and tags.');
 ?>
-    <main class="container section search-page">
+    <main id="main-content" tabindex="-1" class="container section search-page">
         <h1>Search entries</h1>
 
         <section class="card" aria-labelledby="search-heading">

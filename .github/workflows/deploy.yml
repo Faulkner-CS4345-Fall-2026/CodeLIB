@@ -43,7 +43,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test -f public/index.html
+          test -f public/index.php
           test -f public/deployment-check.php
           test -f public/account/sign-in.php
           test -f composer.json
@@ -94,7 +94,7 @@ jobs:
 
           # Remove the old copies of files that moved into folders (fixed list, nothing else is touched).
           ssh $SSH_OPTS "$DEPLOY_USER@$DEPLOY_HOST" \
-            "cd '$SITE_DIR' && rm -rf Assets SignIn.html search.html my-entries.html my-entries.php entry-form.php entry-delete.php style.css script.js home.js my-entries.js"
+            "cd '$SITE_DIR' && rm -rf Assets SignIn.html search.html my-entries.html my-entries.php entry-form.php entry-delete.php style.css script.js home.js my-entries.js index.html about.html"
 
       - name: Upload the PHP packages (outside the public folder)
         shell: bash

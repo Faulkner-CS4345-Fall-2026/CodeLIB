@@ -139,14 +139,20 @@ function is_https(): bool
         || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
 }
 
-/** Call once, before any output, at the top of every PHP page. */
-function start_app(): void
+/** Security headers only (no session). Used directly by pages that never need to know who is signed in. */
+function send_security_headers(): void
 {
     header('X-Content-Type-Options: nosniff');
     header('X-Frame-Options: DENY');
     header('Referrer-Policy: same-origin');
     header("Content-Security-Policy: default-src 'self'; img-src 'self' data:; base-uri 'self'; form-action 'self'; frame-ancestors 'none'");
     header('Cache-Control: no-store');
+}
+
+/** Call once, before any output, at the top of every PHP page that uses sessions (sign-in, forms, CSRF). */
+function start_app(): void
+{
+    send_security_headers();
 
     session_start([
         'use_strict_mode' => true,

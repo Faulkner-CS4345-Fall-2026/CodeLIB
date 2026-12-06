@@ -11,7 +11,7 @@ require_once __DIR__ . '/../includes/auth.php';
 
 start_app();
 
-$next = '/index.html';
+$next = '/index.php';
 if (auth_is_configured()) {
     try {
         // Clears the SDK's session cookie and returns Auth0's logout address,

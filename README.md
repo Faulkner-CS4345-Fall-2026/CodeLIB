@@ -26,7 +26,7 @@ The My-Entries pages lets a user manage what they have already posted on the app
 FEATURE MAP
 
 public/                  Everything the web server can see (this is what gets deployed)
-  index.html, about.html   main pages
+  index.php, about.php     main pages
   css/  js/  assets/       styles, scripts, images
   account/                 sign-in page and the Auth0 steps (login, callback, logout, status)
   my-entries/              members-only home for your snippets (overview, one snippet, right-hand list)

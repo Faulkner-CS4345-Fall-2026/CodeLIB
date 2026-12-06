@@ -87,7 +87,7 @@ $heading = $editing ? 'Edit entry' : 'New entry';
 
 page_start($heading);
 ?>
-    <main class="container section form-page">
+    <main id="main-content" tabindex="-1" class="container section form-page">
         <p class="back-link"><a href="<?= $editing ? '/my-entries/my-entries.php?id=' . e((string) $existing['id']) : '/my-entries/my-entries.php' ?>">&larr; <?= $editing ? 'Back to this snippet' : 'Back to My Entries' ?></a></p>
 
         <h1><?= e($heading) ?></h1>

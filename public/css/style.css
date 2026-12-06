@@ -13,6 +13,7 @@
   --color-accent-text: #081c10;    
   
   --color-focus: #4d94ff;         
+  --color-control-border: #728496;   /* form-field outlines: at least 3:1 against the page and cards */
   --color-danger: #ff7b72;
   
   /* Typography & Spacing */
@@ -33,10 +34,12 @@
     --color-border: #d0d7de;
     --color-text-primary: #111827;
     --color-text-secondary: #4b5563;
-    --color-accent: #059669;      
-    --color-accent-hover: #047857;
+    --color-accent: #047857;      /* 5.5:1 on white (was #059669, 3.8:1) */
+    --color-accent-hover: #065f46;
     --color-accent-text: #ffffff;
     --color-danger: #b42318;
+    --color-focus: #1d4ed8;       /* the dark-theme blue is only 2.8:1 on light pages */
+    --color-control-border: #6b7280;
   }
 }
 
@@ -237,10 +240,16 @@ input, select, textarea {
   padding: 0.75rem 1rem;
   font-size: 1rem;
   background-color: var(--color-surface);
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-control-border);
   border-radius: var(--radius-sm);
   color: var(--color-text-primary);
   transition: border-color var(--transition-fast);
+}
+
+/* Placeholder text must meet the same 4.5:1 contrast as other text */
+::placeholder {
+  color: var(--color-text-secondary);
+  opacity: 1;
 }
 
 input:focus, select:focus, textarea:focus {
@@ -587,7 +596,7 @@ nav ul {
 /* Overview */
 .entry-stats {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));   /* wraps instead of overflowing on narrow screens or with larger text */
   gap: 1rem;
 }
 
@@ -925,9 +934,9 @@ nav ul {
 }
 
 .tag-option input {
-  width: 1.125rem;
+  width: 1.5rem;
   min-height: 0;
-  height: 1.125rem;
+  height: 1.5rem;
   padding: 0;
   accent-color: var(--color-accent);
 }
@@ -983,4 +992,34 @@ nav ul {
   .search-fields {
     grid-template-columns: 2fr 1fr;
   }
+}
+
+
+/* ==========================================================================
+   Accessibility helpers
+   ========================================================================== */
+
+/* "Skip to main content": the first Tab stop on every page, visible only when focused */
+.skip-link {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 1000;
+  padding: 0.75rem 1.25rem;
+  font-weight: 600;
+  color: var(--color-accent-text);
+  background-color: var(--color-accent);
+  border-radius: var(--radius-md);
+  transform: translateY(-200%);
+}
+
+.skip-link:focus,
+.skip-link:focus-visible {
+  color: var(--color-accent-text);
+  transform: translateY(0);
+}
+
+/* <main> receives focus from the skip link; it is not a control, so no ring around the whole page */
+main:focus {
+  outline: none;
 }

@@ -26,7 +26,7 @@ $loginUrl   = '/account/login.php?returnTo=' . rawurlencode($returnTo);
 
 page_start('Sign in', 'Sign in to CodeLIB to save and manage your own code snippets.');
 ?>
-    <main class="container section form-page">
+    <main id="main-content" tabindex="-1" class="container section form-page">
         <section class="card sign-in-card" aria-labelledby="sign-in-title">
             <img class="sign-in-logo" src="/assets/CodeLIBImage.svg" alt="" width="72" height="72">
             <h1 id="sign-in-title">Sign in to Code<span class="hero-accent">{LIB}</span></h1>

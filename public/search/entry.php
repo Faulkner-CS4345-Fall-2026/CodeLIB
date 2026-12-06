@@ -26,7 +26,7 @@ $mine = $entry !== null && $me !== null && $me['id'] === $owner;
 
 page_start($entry !== null ? (string) $entry['title'] : 'Snippet not found');
 ?>
-    <main class="container section form-page">
+    <main id="main-content" tabindex="-1" class="container section form-page">
         <p class="back-link"><a href="/search/search.php">&larr; Back to Search</a></p>
 
 <?php if ($entry === null): ?>
@@ -55,7 +55,7 @@ page_start($entry !== null ? (string) $entry['title'] : 'Snippet not found');
                 </ul>
             <?php endif; ?>
 
-            <pre class="snippet-code" tabindex="0"><code data-entry-code><?= e((string) $entry['code']) ?></code></pre>
+            <pre class="snippet-code" tabindex="0" role="region" aria-label="Code for <?= e((string) $entry['title']) ?>"><code data-entry-code><?= e((string) $entry['code']) ?></code></pre>
 
             <div class="snippet-actions">
                 <button type="button" class="btn btn-secondary" data-copy-code hidden>Copy code</button>

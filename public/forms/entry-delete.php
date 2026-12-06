@@ -43,7 +43,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
 
 page_start('Delete entry');
 ?>
-    <main class="container section form-page">
+    <main id="main-content" tabindex="-1" class="container section form-page">
         <p class="back-link"><a href="/my-entries/my-entries.php?id=<?= e((string) $entry['id']) ?>">&larr; Back to this snippet</a></p>
 
         <h1>Delete entry</h1>
